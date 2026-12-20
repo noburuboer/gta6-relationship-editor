@@ -1,0 +1,102 @@
+#!/usr/bin/env bash
+# {name} for Linux runners (VIctory-xmem / xmem, PengVIn, Linux Vesper): puts scripts/{file} into the scripts
+# folder of a runner that has VISE. Install VISE first with its own one-step installer:
+#   https://github.com/letilav0/VISE/releases  ->  VISE-Linux-Runner-Bundle-*.tar.gz  ->  ./Install-VISE.sh
+# (for PengVIn under Proton: the Windows runner bundle, see VISE's docs/linux-runner-guide.md).
+#
+#   ./install-linux.sh                     finds the runners with VISE under your home folder and asks which
+#   ./install-linux.sh /path/to/runner     installs into that folder (the one with VISE's libvise_core.so)
+#   ./install-linux.sh --uninstall [dir]   removes the mod again; VISE stays
+set -euo pipefail
+
+file='{file}'
+other='{other}'
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+script="$here/scripts/$file"
+
+uninstall=0
+if [ "${1:-}" = "--uninstall" ]; then
+    uninstall=1
+    shift
+fi
+
+if [ ! -f "$script" ] && [ "$uninstall" -eq 0 ]; then
+    echo "scripts/$file is missing: extract the whole archive first." >&2
+    exit 1
+fi
+
+# A folder with VISE in it: Linux (libvise_core.so), Windows under Proton (vise_core.dll) or VISE for Kelvaroq.
+has_vise() {
+    [ -f "$1/libvise_core.so" ] || [ -f "$1/vise_core.dll" ] || [ -f "$1/vise_kelvaroq_hook.dll" ]
+}
+
+dirs=()
+if [ $# -gt 0 ]; then
+    for d in "$@"; do
+        d="${d%/}"
+        [ -f "$d" ] && d="$(dirname "$d")"
+        if ! has_vise "$d"; then
+            echo "No VISE in $d. Install VISE there first (./Install-VISE.sh --install \"$d\"), then run this again." >&2
+            exit 1
+        fi
+        dirs+=("$d")
+    done
+else
+    found=()
+    while IFS= read -r f; do
+        found+=("$(dirname "$f")")
+    done < <(find "$HOME" -maxdepth 7 \
+        \( -name .cache -o -name .local -o -name .mozilla -o -name .var -o -name node_modules -o -name .git \) -prune -o \
+        \( -name libvise_core.so -o -name vise_core.dll -o -name vise_kelvaroq_hook.dll \) -type f -print 2>/dev/null | sort -u)
+    if [ "$uninstall" -eq 1 ]; then
+        kept=()
+        for d in "${found[@]+"${found[@]}"}"; do
+            [ -f "$d/scripts/$file" ] && kept+=("$d")
+        done
+        found=("${kept[@]+"${kept[@]}"}")
+    fi
+    if [ "${#found[@]}" -eq 0 ]; then
+        if [ "$uninstall" -eq 1 ]; then
+            echo "{name} is not installed in any runner under $HOME."
+            exit 0
+        fi
+        echo "No runner with VISE found under $HOME."
+        echo "Install VISE first: https://github.com/letilav0/VISE/releases (VISE-Linux-Runner-Bundle, ./Install-VISE.sh),"
+        echo "then run this again, or give the runner's folder: ./install-linux.sh /path/to/runner"
+        exit 1
+    fi
+    echo
+    for i in "${!found[@]}"; do
+        echo "  [$((i + 1))] ${found[$i]}"
+    done
+    [ "${#found[@]}" -gt 1 ] && echo "  [A] All of them"
+    echo "  [Q] Stop"
+    while true; do
+        read -r -p "  Which one? " answer
+        case "$answer" in
+            [qQ]) exit 1 ;;
+            [aA]) dirs=("${found[@]}"); break ;;
+            '') if [ "${#found[@]}" -eq 1 ]; then dirs=("${found[0]}"); break; fi ;;
+            *[!0-9]*) ;;
+            *) if [ "$answer" -ge 1 ] && [ "$answer" -le "${#found[@]}" ]; then dirs=("${found[$((answer - 1))]}"); break; fi ;;
+        esac
+    done
+fi
+
+for d in "${dirs[@]}"; do
+    if [ "$uninstall" -eq 1 ]; then
+        rm -f "$d/scripts/$file" "$d/scripts/.disabled/$file" "$d/scripts/$file.off" "$d/scripts/.data/${file%.luau}.json"
+        echo "  OK  {name} is removed from $d (VISE stays)"
+        continue
+    fi
+    mkdir -p "$d/scripts"
+    rm -f "$d/scripts/.disabled/$file" "$d/scripts/$file.off"
+    cp "$script" "$d/scripts/$file"
+    echo "  OK  {name} is in $d/scripts/$file"
+    [ -f "$d/scripts/lib/menu_bridge.luau" ] || echo "  !   VISE's menu library (scripts/lib/menu_bridge.luau) is missing here: the mod works, its menu does not."
+    [ -f "$d/scripts/$other" ] && echo "  !   {together}"
+done
+if [ "$uninstall" -eq 0 ]; then
+    echo
+    echo "  Start the game. A notice says {name} is on. VISE Menu (Insert or F4) > Extensions & Custom Menus > {name}."
+fi
