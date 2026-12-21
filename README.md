@@ -6,6 +6,8 @@
 
 <p align="center"><a href="https://github.com/noburuboer/gta6-relationship-editor/releases/latest"><b>Download the latest release</b></a> · <a href="https://github.com/noburuboer/gta6-no-relationship">No Relationship</a> · <a href="https://github.com/noburuboer/gta6-honor-editor">Honor Editor</a></p>
 
+<p align="center"><sub>If it helped you, a ⭐ on GitHub helps other players find it.</sub></p>
+
 ## What it does
 
 - In the VISE menu you pick Jason and Lucia's relationship: **Hot Together, Crazy in Love, Partners in Crime, Running on Empty**, or the game's own.
