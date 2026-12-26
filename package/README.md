@@ -21,6 +21,14 @@ This is a [VISE](https://github.com/letilav0/VISE) Luau script for GTA VI **1.0.
 
 **Game's own** means the mod leaves the relationship alone. **Hold the picked relationship** switches the mod off.
 
+## Hide the pop-ups
+
+The game can still show a small notice on the right when something hurts the relationship. The one you picked stays: Relationship Editor holds it.
+
+To hide it, open this in the game: **Settings › UI › HUD Notifications › Relationship › Off**.
+
+## Uninstall
+
 To uninstall, delete the file. Your saves keep the relationship the mod last held.
 
 By **noburu** (Fluxer: noburu#5904): https://github.com/noburuboer/gta6-relationship-editor
