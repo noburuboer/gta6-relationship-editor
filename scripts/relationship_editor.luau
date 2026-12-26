@@ -1,4 +1,4 @@
--- Relationship Editor 1.0.0: pick Jason and Lucia's relationship and the mod
+-- Relationship Editor 1.0.1: pick Jason and Lucia's relationship and the mod
 -- holds it: Hot Together, Crazy in Love, Partners in Crime, Running on Empty, or
 -- the game's own. A VISE Luau script for GTA VI 1.0.2.1.
 --
@@ -9,7 +9,7 @@
 -- By noburu (Fluxer: noburu#5904). https://github.com/noburuboer/gta6-relationship-editor
 
 local EDITION = "editor"
-local VERSION = "1.0.0"
+local VERSION = "1.0.1"
 
 -- Settings: what the mod starts with. The menu's choices, once used, win
 -- (they are remembered).
