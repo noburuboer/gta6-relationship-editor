@@ -99,4 +99,18 @@ done
 if [ "$uninstall" -eq 0 ]; then
     echo
     echo "  Start the game. A notice says {name} is on. VISE Menu (Insert or F4) > Extensions & Custom Menus > {name}."
+    # The game's own pop-up is a switch in the game's settings: show where it is. Colors only on a terminal.
+    pink='' white='' cyan='' yellow='' green='' off=''
+    if [ -t 1 ] && [ -z "${NO_COLOR:-}" ]; then
+        pink=$'\e[95m' white=$'\e[97m' cyan=$'\e[96m' yellow=$'\e[93m' green=$'\e[92m' off=$'\e[0m'
+    fi
+    bar='======================================================================'
+    echo
+    echo "  $pink$bar$off"
+    echo "   ${white}{notice_title}$off"
+    echo
+{notice_text}
+    echo
+    echo "   ${cyan}Settings$off  >  ${cyan}UI$off  >  ${cyan}HUD Notifications$off  >  ${yellow}{notice_switch}$off  >  ${green}OFF$off"
+    echo "  $pink$bar$off"
 fi

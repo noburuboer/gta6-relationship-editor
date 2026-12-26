@@ -2,9 +2,9 @@
 Easy Setup for a noburu GTA VI mod (No Relationship or Relationship Editor). setup.json beside this file names the mod.
 
 What it does, in order:
-  1. Finds your GTA VI runner (the 45+ runners VISE supports: VODKA, LarpCity / CNF-Larp, Larp-AMD, VIctory-Bogdy,
+  1. Finds your GTA VI runner (the 60+ runners VISE supports: VODKA, LarpCity / CNF-Larp, Larp-AMD, VIctory-Bogdy,
      GIMZZY, ReVive, DarlingLucia, Clancy, JustCity, ...), wherever your launcher keeps it (VODKA, AmericasLauncher,
-     VIctory-Bogdy, Ignition, XSEmu, VILauncher, ViceLauncher, ...), or a VISE for Kelvaroq hook folder, or lets you
+     VIctory-Bogdy, Ignition, XSEmu, VILauncher, ViceLauncher, ...), or a VISE for Kelvaroq hook folder (Kelvaroq, Coroq), or lets you
      pick the folder.
   2. Installs or updates VISE, the mod loader (not for Kelvaroq, whose VISE hook has a bundle of its own). It reads the newest release's SHA256SUMS.txt from
      github.com/letilav0/VISE, downloads that release's Windows runner bundle, checks its SHA-256 against the list
@@ -42,28 +42,36 @@ $LogFile = Join-Path $Here 'setup.log'
 $Work = Join-Path ([System.IO.Path]::GetTempPath()) 'noburu-gta6-mods-setup'
 $ViseLatest = 'https://github.com/letilav0/VISE/releases/latest/download/'
 
-# The runners VISE supports, by their exe names: the list of VISE 0.7's own installer (Install-VISE.cmd).
+# The runners VISE supports, by their exe names: the list of VISE 1.0.1's own installer (Install-VISE.cmd), without its
+# legend*.exe (other games match it) and coroq*.exe (Coroq loads VISE as a script hook, see $KelvaroqHook).
 $RunnerExes = @('larp*.exe', 'cnf-larp*.exe', 'aura*.exe', 'scarlett*.exe', 'thanos*.exe', 'kittygasm*.exe', 'dilih*.exe',
     'jaxe*.exe', 'sousa*.exe', 'vodka*.exe', 'gimzzy*.exe', 'gimmzy*.exe', 'minixs*.exe', 'minivi*.exe', 'darner*.exe',
     'victory*.exe', 'oceandrive*.exe', 'revictory*.exe', 'nvictory*.exe', 'bandaid.exe', 'clancy.exe', 'ctavi.exe',
     'darlinglucia.exe', 'fatality.exe', 'flint-vi*.exe', 'justcity.exe', 'kestrel-next.exe', 'kovak.exe', 'leila.exe',
     'leonida.exe', 'palmline.exe', 'pengvin*.exe', 'port.exe', 'ravana.exe', 'revive-runtime.exe', 'sixmoon.exe',
     'vivid.exe', 'xcl.exe', 'whiskey.exe', 'vice-tay.exe', 'vesper*.exe', 'foxhound.exe', 'ditto.exe', 'xmem.exe',
-    'xmem-win.exe', 'vice.exe')
+    'xmem-win.exe', 'vice.exe', 'cointosser*.exe', 'lmb*.exe', 'cnf*.exe', 'inevitable*.exe', 'fidelity-hustler*.exe',
+    'hustler*.exe', 'vibox.exe', 'vibox-*.exe', 'yotikz.exe', 'yotikz-*.exe', 'dagorhir*.exe', 'off-record.exe',
+    'ghostx-engine.exe', 'shadder-v10-engine.exe', 'vcrr*.exe', 'jhx.exe', 'legend-fac.exe', 'viking-engine.exe',
+    'sludgemu.exe', 'jbox.exe', 'leonida larp city.exe')
 # Exes beside a runner that are not one: launchers, installers, updaters, tools (VISE's list too, by name without .exe).
 $NotRunner = @('*setup*', '*install*', 'unins*', '*crash*', '*updat*', '*launcher*', '*helper*', 'vc_redist*',
-    'build-script-*', 'game_*', 'gta6', 'gtavi', 'ignition', 'xsemu', 'revive', 'larpgpufixer', 'dxc', 'cargo', 'rustc')
+    'build-script-*', 'game_*', 'gta6', 'gtavi', 'ignition', 'xsemu', 'revive', 'larpgpufixer', 'dxc', 'cargo', 'rustc',
+    'shadermaker*', 'packtool*', '*trainer*', 'probe', 'larp-pack', 'sixm-server*', 'buildengine*', 'play-series-*',
+    'play-ps5-*', 'quicksilver*', 'coroq*')
 # Where a runner sits inside its package or launcher folder.
 $RunnerSubfolders = @('bin', 'engine', 'runtime', 'release', 'dist', 'fast', 'diag', 'app', 'game', 'larp\bin',
     'vodka\bin', 'target\release', 'target\dist', 'target\x86_64-pc-windows-msvc\release', 'runtime\target\release')
-# VISE for Kelvaroq: Kelvaroq loads VISE as a script hook kept in a folder of its own, not beside a runner.
+# VISE for Kelvaroq: Kelvaroq and its fork Coroq load VISE as a script hook kept in a folder of its own, not beside a
+# runner.
+$HookLaunchers = @('Kelvaroq', 'Coroq')
 $KelvaroqHook = 'vise_kelvaroq_hook.dll'
 # Folder names worth a deeper look: launchers keep their builds a few levels down.
 $Hints = @('*larp*', '*vodka*', '*gimzzy*', '*gimmzy*', '*ignition*', '*americas*', '*cnf*', '*launcher*', '*runner*',
     '*gta*', '*vise*', '*victory*', '*kelvaroq*', '*xsemu*', '*leonida*', '*mods*', 'cgbj*', 'sandbar*', 'slaktarnvi*',
     'whiplash*', 'smoothlarp*', 'delusion*', 'project*', 'revive*', 'hitman-v7*', 'longroad*', 'kilo-nvidia*',
     'cool_fox*', 'oldwolf*', 'razda4a*', 'builds', 'runners', 'sources', 'versions', 'ports', 'target', 'bin', 'games',
-    'modding', 'emulators', '*xmem*', '*jaxe*') +
+    'modding', 'emulators', '*xmem*', '*jaxe*', 'mandy*', 'fidelity*', 'lmb*', 'vcrr*', 'jhx*', 'jbox*', '*coroq*') +
     @($RunnerExes | ForEach-Object { $_.Substring(0, $_.Length - 4).TrimEnd('*') } | Where-Object { $_.Length -ge 5 } | ForEach-Object { '*' + $_ + '*' })
 # Folders that never hold a runner and take long to walk.
 $Skip = @('Microsoft', 'Packages', 'Temp', 'Google', 'Mozilla', 'NVIDIA', 'NVIDIA Corporation', 'npm-cache', 'pip',
@@ -154,14 +162,16 @@ function Get-ViseVersion([string]$Dir) {
     try { return [string](Get-Content -LiteralPath (Join-Path $Dir 'vise-bundle.json') -Raw | ConvertFrom-Json).version } catch { return '?' }
 }
 
-# The VISE for Kelvaroq hooks Kelvaroq's settings name (its Mods page > Script hooks).
+# The VISE for Kelvaroq hooks Kelvaroq's and Coroq's settings name (their Mods page > Script hooks).
 function Get-KelvaroqHookDirs {
     $dirs = New-Object System.Collections.Generic.List[string]
-    $settings = Join-Path $env:APPDATA 'Kelvaroq\settings'
     $files = @()
-    if ([System.IO.File]::Exists($settings)) { $files = @($settings) }
-    elseif ([System.IO.Directory]::Exists($settings)) {
-        try { $files = @([System.IO.Directory]::GetFiles($settings, '*', [System.IO.SearchOption]::AllDirectories)) } catch { }
+    foreach ($app in $HookLaunchers) {
+        $settings = Join-Path $env:APPDATA ($app + '\settings')
+        if ([System.IO.File]::Exists($settings)) { $files += $settings }
+        elseif ([System.IO.Directory]::Exists($settings)) {
+            try { $files += [System.IO.Directory]::GetFiles($settings, '*', [System.IO.SearchOption]::AllDirectories) } catch { }
+        }
     }
     foreach ($f in $files) {
         $text = ''
@@ -174,11 +184,14 @@ function Get-KelvaroqHookDirs {
     return $dirs.ToArray()
 }
 
-function Test-KelvaroqInstalled {
-    foreach ($root in @($env:APPDATA, $env:LOCALAPPDATA)) {
-        if ($root -and [System.IO.Directory]::Exists((Join-Path $root 'Kelvaroq'))) { return $true }
+# Kelvaroq or Coroq when it is installed, else ''.
+function Get-HookLauncher {
+    foreach ($app in $HookLaunchers) {
+        foreach ($root in @($env:APPDATA, $env:LOCALAPPDATA)) {
+            if ($root -and [System.IO.Directory]::Exists((Join-Path $root $app))) { return $app }
+        }
     }
-    return $false
+    return ''
 }
 
 function Find-Runners {
@@ -526,6 +539,30 @@ function Uninstall-Mod([string]$Dir) {
     Say '   VISE stays. To remove it too, run Install-VISE.cmd from its bundle and pick Uninstall.'
 }
 
+# The game's own pop-up still comes while the mod holds the value. It is a switch in the game's settings, which this
+# setup does not touch: show the player where it is (setup.json's "notice").
+function Show-NoticeHelp {
+    if (-not $Mod.PSObject.Properties['notice']) { return }
+    $n = $Mod.notice
+    $bar = '  ' + ([string][char]0x2550) * 70
+    Write-Host ''
+    Write-Host $bar -ForegroundColor Magenta
+    Write-Host ('   ' + $n.title) -ForegroundColor White
+    Write-Host ''
+    foreach ($line in $n.text) { Write-Host ('   ' + $line) -ForegroundColor Gray }
+    Write-Host ''
+    Write-Host '   ' -NoNewline
+    foreach ($part in @('Settings', 'UI', 'HUD Notifications')) {
+        Write-Host $part -ForegroundColor Cyan -NoNewline
+        Write-Host '  >  ' -ForegroundColor DarkGray -NoNewline
+    }
+    Write-Host $n.switch -ForegroundColor Yellow -NoNewline
+    Write-Host '  >  ' -ForegroundColor DarkGray -NoNewline
+    Write-Host 'OFF' -ForegroundColor Green
+    Write-Host $bar -ForegroundColor Magenta
+    Write-Log ('   To hide the pop-ups, in the game: Settings > UI > HUD Notifications > ' + $n.switch + ' > Off')
+}
+
 # ---------------------------------------------------------------------------
 
 $exitCode = 0
@@ -540,8 +577,9 @@ try {
         Step 'Looking for your GTA VI runner'
         $runners = @(Find-Runners)
         if ($runners.Count -gt 0) { Good ('Found ' + $runners.Count + ' runner folder(s).') }
-        if ((Test-KelvaroqInstalled) -and -not @($runners | Where-Object { $_.Exes -eq 'VISE for Kelvaroq' }).Count) {
-            Note 'Kelvaroq is installed. It loads VISE as a script hook: add VISE for Kelvaroq on its Mods page (Ctrl+3),'
+        $hookLauncher = Get-HookLauncher
+        if ($hookLauncher -and -not @($runners | Where-Object { $_.Exes -eq 'VISE for Kelvaroq' }).Count) {
+            Note ($hookLauncher + ' is installed. It loads VISE as a script hook: add VISE for Kelvaroq on its Mods page (Ctrl+3),')
             Note 'see github.com/letilav0/VISE/blob/main/docs/kelvaroq.md, then run this setup again or pick the hook''s folder.'
         }
     }
@@ -569,6 +607,7 @@ try {
     if ($exitCode -eq 0) {
         Step 'Done'
         Say ('   Start the game. A notice says ' + $Mod.name + ' is on. VISE Menu (Insert or F4) > Extensions & Custom Menus > ' + $Mod.name + ' has its switches.') 'White'
+        Show-NoticeHelp
     }
 } catch {
     Bad $_.Exception.Message
