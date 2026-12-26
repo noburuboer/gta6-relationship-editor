@@ -74,7 +74,7 @@ EASY_README = '''# {name} {version}: Easy Setup
 
 1. Extract this ZIP (right-click it, then Extract All).
 2. Double-click **Install {name}.cmd**.
-3. Pick your runner when the setup asks. It finds the 45+ runners VISE supports (VODKA, VODKA-RDNA, LarpCity / CNF-Larp, Larp-AMD, VIctory-Bogdy, GIMZZY, ReVive, DarlingLucia, Clancy, JustCity, Kestrel-Next, ...), wherever your launcher keeps them, and VISE for Kelvaroq. **B** picks another folder and **A** installs into every runner it found. You can also drop the runner's folder onto the .cmd.
+3. Pick your runner when the setup asks. It finds the 60+ runners VISE supports (VODKA, VODKA-RDNA, LarpCity / CNF-Larp, Larp-AMD, VIctory-Bogdy, GIMZZY, ReVive, DarlingLucia, Clancy, JustCity, Kestrel-Next, CoinTosser, Hustler, ...), wherever your launcher keeps them, and VISE for Kelvaroq (Kelvaroq and Coroq). **B** picks another folder and **A** installs into every runner it found. You can also drop the runner's folder onto the .cmd.
 4. Start the game. A notice says {name} is on. **VISE Menu** (Insert or F4) > **Extensions & Custom Menus** > **{name}** has its switches.
 
 On Linux (VIctory-xmem, PengVIn): install VISE with its own `Install-VISE.sh`, then run `./install-linux.sh` from this folder.
@@ -87,11 +87,19 @@ On Linux (VIctory-xmem, PengVIn): install VISE with its own `Install-VISE.sh`, t
 
 The setup changes nothing else and needs no administrator rights. `setup.log` lists what it did.
 
+## Hide the pop-ups
+
+{what}
+
+To hide it, open this in the game: **Settings > UI > HUD Notifications > {switch} > Off**. The setup shows this at the end too.
+
+## Update or remove
+
 Run the setup again to update VISE. **Uninstall {name}.cmd** removes the mod; VISE stays.
 
 Windows may show "Windows protected your PC" because the file came from the internet. Click **More info**, then **Run anyway**. `setup.ps1` is plain text if you want to read it first.
 
-Kelvaroq loads VISE as a script hook instead (VISE's `docs/kelvaroq.md`). The setup finds that hook's folder and puts the mod in its `scripts` folder; it does not install VISE there.
+Kelvaroq and Coroq load VISE as a script hook instead (VISE's `docs/kelvaroq.md`). The setup finds that hook's folder and puts the mod in its `scripts` folder; it does not install VISE there.
 
 Without the setup: install VISE, then copy `scripts/{file}` into the `scripts` folder next to your runner's exe.
 
@@ -105,6 +113,16 @@ MODS = [
         'header': NO_RELATIONSHIP_HEADER,
         'zip': 'NoRelationship',
         'tagline': 'Jason and Lucia stay Hot Together: nothing the game counts makes their relationship worse.',
+        'notice': {
+            'title': 'WANT TO HIDE THE RELATIONSHIP POP-UPS?',
+            'text': [
+                'The game can still show a small notice on the right when something',
+                'hurts the relationship. It changes nothing: they stay Hot Together.',
+                'To hide it, open this in the game (you only do it once):',
+            ],
+            'switch': 'Relationship',
+        },
+        'what': 'The game can still show a small notice on the right when something hurts the relationship. With No Relationship on, it changes nothing: Jason and Lucia stay Hot Together.',
         'together': 'Relationship Editor is installed here too. While it holds the picked relationship, No Relationship waits. '
                     'Remove one of them if you want only the other.',
         'manifest': {
@@ -120,6 +138,16 @@ MODS = [
         'header': EDITOR_HEADER,
         'zip': 'RelationshipEditor',
         'tagline': "Pick Jason and Lucia's relationship in the VISE menu: the mod holds it.",
+        'notice': {
+            'title': 'WANT TO HIDE THE RELATIONSHIP POP-UPS?',
+            'text': [
+                'The game can still show a small notice on the right when something',
+                'hurts the relationship. The one you picked stays: the mod holds it.',
+                'To hide it, open this in the game (you only do it once):',
+            ],
+            'switch': 'Relationship',
+        },
+        'what': 'The game can still show a small notice on the right when something hurts the relationship. The one you picked stays: Relationship Editor holds it.',
         'together': 'No Relationship is installed here too. While Relationship Editor holds the picked relationship, No Relationship waits.',
         'manifest': {
             'id': 'relationship-editor',
@@ -208,7 +236,11 @@ def main() -> None:
         other = next(m for m in MODS if m is not mod)
         name = mod['manifest']['name']
         linux = (ROOT / 'setup' / 'install-linux.sh.in').read_text(encoding='utf-8')
-        for key, value in (('{name}', name), ('{file}', mod['file']), ('{other}', other['file']), ('{together}', mod['together'])):
+        notice = mod.get('notice') or {'title': '', 'text': [], 'switch': ''}
+        assert not set('"$`\\') & set(notice['title'] + ''.join(notice['text']) + notice['switch']), 'the notice goes into double quotes in install-linux.sh'
+        for key, value in (('{notice_title}', notice['title']), ('{notice_switch}', notice['switch']),
+                           ('{notice_text}', '\n'.join(f'    echo "   {line}"' for line in notice['text'])),
+                           ('{name}', name), ('{file}', mod['file']), ('{other}', other['file']), ('{together}', mod['together'])):
             linux = linux.replace(key, value)
         assert '{' + 'name}' not in linux and chr(13) not in linux
         suffix = '-test' if TEST else ''
@@ -230,6 +262,7 @@ def main() -> None:
             'tagline': mod['tagline'],
             'other': other['file'],
             'together': mod['together'],
+            'notice': notice,
             'repo': (ROOT / 'REPO').read_text(encoding='utf-8').strip(),
         }
         top = f"{mod['zip']}-{VERSION}{suffix}-EasySetup/"
@@ -243,7 +276,7 @@ def main() -> None:
             z.writestr(top + 'setup.ps1', setup_ps1.replace(b'\r\n', b'\n').replace(b'\n', b'\r\n'))
             z.writestr(top + 'setup.json', json.dumps(setup_json, indent=2) + '\n')
             z.write(script, top + f"scripts/{mod['file']}")
-            z.writestr(top + 'README.md', EASY_README.format(name=name, version=VERSION, tagline=mod['tagline'], file=mod['file'], url=URL))
+            z.writestr(top + 'README.md', EASY_README.format(name=name, version=VERSION, tagline=mod['tagline'], file=mod['file'], url=URL, what=mod['what'], switch=notice['switch']))
             z.write(ROOT / 'LICENSE', top + 'LICENSE')
             z.writestr(linux_info(top + 'install-linux.sh'), linux)
         print(f'{easy_path.relative_to(ROOT)}')
